@@ -26,13 +26,28 @@ For the pilot, offer a short list of supported formations. Count each supporter'
 
 **Likes and off-fixture support.** A supporter's attributed likes increase the strength of their club during its fixture. If the club is playing in neither side of the current fixture, its supporter's likes and gifts count only toward the broadcast. Room-wide and unattributed likes also count only toward the broadcast.
 
-**Club changes and strength.** As pilot defaults, a club change releases the old slot at once and applies the regular free-entry rule to the new club. A prior purchase remains recorded against the old slot for the fixture. Repeated joins by the same viewer do not create another player. Start each fixture with zero audience strength and use a configurable, bounded effect on football attributes. Set conversion rates during playtesting.
+**Club changes.** As pilot defaults, a club change releases the old slot at once and applies the regular free-entry rule to the new club. A prior purchase remains recorded against the old slot for the fixture. Repeated joins by the same viewer do not create another player.
 
 ### Goalkeeper protection
 
 - Each club has three activations per half. A gift activates protection for the sender's club immediately or joins that club's queue if protection is active. Gifts beyond the three used or reserved activations add team strength in the current fixture.
 - The goal changes appearance immediately and displays a 20-second countdown. The timer starts when the opponent takes the ball into the protected club's half, then runs continuously even if the ball goes back across midfield. The goalkeeper saves every shot during the protection window.
 - At halftime, active protection ends. Convert the seconds remaining into team strength for the second half. Carry queued gifts over in order, with each reserving one of that club's three second-half activations. With eight seconds left and two queued gifts, the club gets eight seconds' worth of strength and retains one activation for a new gift.
+
+### Team strength and AI
+
+All clubs start with the same `Medium` AI profile. When a fixture opens for recruitment, both clubs start at zero audience strength. Accumulate strength separately for each club, cap it at 100 and carry it through halftime. The next fixture starts with fresh strength totals.
+
+| Source | Strength awarded in the pilot |
+| --- | --- |
+| Attributed likes from the club's supporters during its fixture | 1 point per 25 likes, counted cumulatively for the club |
+| Position gift once the club has sold all 11 slots | 10 points per extra gift |
+| Goalkeeper gift once all three activations for the half are used or reserved | 10 points per extra gift |
+| Active goalkeeper protection at halftime | 1 point per full second remaining |
+
+Run the headless match with `aiOnly: true` and give each side its own copy of the base profile. For strength `S` from 0 to 100, multiply the base pass aim error by `1 - 0.30 × S / 100` and the base shot aim error by `1 - 0.20 × S / 100`. At 60 strength, a club has 18% less pass aim error and 12% less shot aim error. At 20 strength, those reductions are 6% and 4%. These percentages reduce how far kicks can stray from their intended aim. Opponents, positioning and ball physics determine what happens on the pitch. [AI profiles](../../src/sim/config.ts) · [Kick physics](../../src/sim/world.ts)
+
+Record the starting state, pinned engine and rules versions, and a fresh seed for each fixture. Apply each accepted input at its recorded simulation tick in the match service's recorded order. Replaying the same starting state and ordered inputs with the same seed and versions reproduces the fixture. [Match engine](../../src/sim/match.ts) · [Seeded random generator](../../src/core/rng.ts)
 
 ## Architecture
 
@@ -49,6 +64,8 @@ Pin the upstream engine revision. Store periodic checkpoints alongside the seed,
 The private operator page maps `A` and `B` to team likes, provides one comment field per team with simulated identities, and puts team gift icons on the left and right. The broadcast page displays the match and its audience effects. Keep the operator route private when making the broadcast view available on the local network.
 
 ## Delivery and verification
+
+A headless prototype reproduced the score, goal log, match statistics and final ball position on replay with the same seed and strengths. A second replay also reproduced those values after four scripted strength changes during play. Across 16 seeds with the max-strength boost tested on each side in turn, the boosted club won 13 of 32 matches, drew 12 and lost 7. These tests cover the accuracy formula and scripted strength changes. Calibrate the like and gift rates during the audience pilot.
 
 1. Prove both AI teams can take kickoffs and set pieces, score, finish both halves and advance to the next fixture. Reload the viewer mid-match and check that it rejoins the current score and clock.
 2. Exercise comments, club switching, off-fixture support, concurrent gifts, formation votes, and protection at halftime using local inputs. Replay the inputs and compare the resulting score, lineup and purchases.
