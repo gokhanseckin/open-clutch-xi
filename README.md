@@ -6,6 +6,8 @@
 
 Source code: https://github.com/chrisguindon/open-clutch-xi · Licence: [EPL-2.0](LICENSE) · Status: in development, working towards a first release (0.1.0)
 
+This fork documents a proposed [TikTok LIVE football league](docs/architecture/tiktok-live-league.md) built around autonomous 11v11 matches.
+
 ## What is Open Clutch XI?
 
 A football game you play against the computer, in any modern browser, with no download, no account and no tracking:

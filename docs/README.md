@@ -2,6 +2,8 @@
 
 Documentation is organised by subject. Each page says who it's for.
 
+The [TikTok LIVE league design](architecture/tiktok-live-league.md) covers this fork's proposed broadcast mode.
+
 | Section | For | Pages |
 |---|---|---|
 | **[Architecture](architecture/README.md)** | Contributors | How the game fits together · [Persistence (saved data)](architecture/persistence.md) · [decision records](architecture/decisions/README.md) |
